@@ -323,12 +323,12 @@ class _Upload:
             problems.append("the steps")
         if not any(t.get("id") == self.tag["id"] for t in got.get("tags") or []):
             problems.append("the tag")
-        if live is None and got.get("name") != name:  # a person may have renamed a recipe we are finishing
-            problems.append("the name")
         if problems:
             raise _CheckFailed(f"Mealie did not keep {', '.join(problems)} as sent")
         self.record.put(item.scan, item.idx, id=rid, slug=got.get("slug") or slug, name=name, status="done")
         self._count(saved)
+        if live is None and got.get("name") != name:
+            self.say(f"      note: Mealie already has a recipe with this title, so it named this one {got['name']!r}.")
         self.say(f"{'finished' if saved else 'added'}  {name}  {mealie.url}/g/{self.group}/r/{got.get('slug') or slug}")
 
     # ---- report

@@ -233,6 +233,11 @@ class FakeMealie:
             return self._error(h, 422, "name is required")
         name = body["name"]
         if path == "/api/recipes":
+            # Like the real one, which gives a second recipe with the same title a number
+            base, n = name, 0
+            while any(r["name"] == name for r in self.recipes):
+                n += 1
+                name = f"{base} ({n})"
             recipe = self.add_recipe(name)
             return self._reply(h, 201, recipe["slug"])
         if path == "/api/households/cookbooks":

@@ -68,10 +68,11 @@ The tool also makes a cookbook with the same name, showing only that tag. To nam
 
 Several folders can share one tag. Their recipes then go into the same cookbook.
 
-Ingredients are matched to the foods and units Mealie already has. Missing ones are added. The dry run lists them first.
+Ingredients are matched to the foods and units Mealie already has. Missing ones are added. The dry run lists them first. If your Mealie is new, add its standard units first (open `/group/data/units` on your Mealie address and press Seed), so it can write "6 cups" and not "6 cup".
 
 ## Fixing things
 
+- **Two recipes have the same title.** Both are uploaded when they come from your scans. Mealie adds a number to the second, such as "Lemon Squares (1)".
 - **A reading is wrong.** Fix the recipe on the review page. To have Claude read a scan again, use `extract ~/recipe-scans --redo "03 apple cake front.jpg"`. If you already reviewed that scan, add `--force`. Without it, your review is kept.
 - **A card has a front and a back.** Name both scans, in order, so Claude reads them as one page: `extract ~/recipe-scans --together "card front.jpg" "card back.jpg"`. Without `--together`, the tool still tries to join two scans that look like one split recipe. Add `--no-join` to stop that.
 - **Upload stopped or failed.** Run `upload` again. It skips recipes it has already finished.
@@ -108,7 +109,7 @@ Reading the samples uses your Claude API credit too.
 
 ## Tested with
 
-Mealie version TODO-MEALIE-VERSION. The author uses it on macOS. Linux and Windows are covered only by the automatic tests.
+Mealie v3.33.0, on macOS. Linux and Windows are covered only by the automatic tests.
 
 ## Development
 

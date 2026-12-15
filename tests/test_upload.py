@@ -528,3 +528,12 @@ def test_deleting_the_work_folder_does_not_lead_to_duplicates(run, fake, mealie,
     result = go(again, mealie, said)
     assert (result.added, result.duplicates) == (0, 1)
     assert len(fake.recipes) == 1
+
+
+def test_two_cards_with_the_same_title_are_both_uploaded(run, fake, mealie, said):
+    add_scan(run, "a.jpg", make_recipe(name="Lemon Squares"))
+    add_scan(run, "b.jpg", make_recipe(name="Lemon Squares"))
+    result = go(run, mealie, said)
+    assert (result.added, result.failed, result.duplicates) == (2, 0, 0)
+    assert sorted(r["name"] for r in fake.recipes) == ["Lemon Squares", "Lemon Squares (1)"]
+    assert any("named this one 'Lemon Squares (1)'" in line for line in said)
