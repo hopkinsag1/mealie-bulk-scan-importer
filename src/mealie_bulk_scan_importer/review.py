@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import os
 import secrets
 import threading
 import webbrowser
@@ -253,10 +254,16 @@ class _Handler(BaseHTTPRequestHandler):
     do_PUT = do_DELETE = do_PATCH = do_OPTIONS = do_HEAD = _other
 
 
+class _Server(ThreadingHTTPServer):
+    # On Windows this option lets a second program take over a port that is in use. Elsewhere it only
+    # allows a quick restart.
+    allow_reuse_address = os.name != "nt"
+
+
 def make_server(run: store.Run, *, port: int = 0, token: str | None = None) -> tuple[ThreadingHTTPServer, str]:
     """A server that only this computer can reach. Returns it and the link to open."""
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
+        server = _Server(("127.0.0.1", port), _Handler)
     except OSError as exc:
         raise UserError(f"Could not start the review page on port {port}: {exc}") from None
     real_port = server.server_address[1]
