@@ -9,7 +9,9 @@ import hmac
 import json
 import os
 import secrets
+import socket
 import threading
+import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import resources
@@ -135,6 +137,21 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _fail(self, status: int, message: str) -> None:
         self._json(status, {"error": message})
+        self._read_off()
+
+    def _read_off(self) -> None:
+        """Take in what the browser is still sending. Closing with data unread can lose the answer."""
+        left, stop = 2 * MAX_BODY, time.monotonic() + 2
+        try:
+            self.connection.shutdown(socket.SHUT_WR)
+            self.connection.settimeout(1)
+            while left > 0 and time.monotonic() < stop:
+                data = self.connection.recv(65536)
+                if not data:
+                    break
+                left -= len(data)
+        except OSError:
+            pass
 
     # ---- checks
     def _token_ok(self, query_token: str | None) -> bool:

@@ -389,3 +389,12 @@ def test_uploaded_recipes_are_marked(run):
     record.put("a.jpg", 0, id="r1", slug="one", name="One", status="done")
     record.put("a.jpg", 1, id="r2", slug="two", name="Two", status="created")  # unfinished: edits still count
     assert [r["uploaded"] for r in review.build_data(run)["scans"][0]["recipes"]] == [True, False]
+
+
+def test_a_refused_request_still_gets_its_answer(client, two):
+    # Closing while the sent data is unread makes the system drop the connection, and the answer with it
+    body = {"scan": "a.jpg", "idx": 0, "status": "approved", "padding": "x" * 900_000}
+    for _ in range(20):
+        resp, raw = client.post("/save", body, origin="http://evil.example")
+        assert resp.status == 403 and b"another site" in raw
+    assert two.review("a.jpg")[0]["status"] == "pending"
