@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Check your recipes</title>
+<style nonce="__NONCE__">
+:root {
+  color-scheme: light dark;
+  --bg: #f5f3ee; --card: #ffffff; --text: #1d1d1f; --muted: #5a5f66; --line: #cfcbbf;
+  --accent: #1a5fb4; --accent-text: #ffffff; --field: #ffffff;
+  --warn-bg: #fff2cc; --warn-text: #523500; --bad-bg: #fde6e6; --bad-text: #861616;
+  --ok: #1b6e3c; --skip: #6b5b00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151515; --card: #222222; --text: #ececec; --muted: #b0b4ba; --line: #484848;
+    --accent: #7db2ff; --accent-text: #0a1a30; --field: #171717;
+    --warn-bg: #3b2f0b; --warn-text: #ffe39e; --bad-bg: #431b1b; --bad-text: #ffbcbc;
+    --ok: #74d9a0; --skip: #e5d27a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+h1 { font-size: 1.35rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 0 0 .5rem; word-break: break-all; }
+button, input, textarea { font: inherit; color: var(--text); }
+input, textarea { background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: .35rem .5rem; width: 100%; }
+textarea { resize: vertical; min-height: 2.4rem; field-sizing: content; }
+input[aria-invalid="true"] { border-color: var(--bad-text); border-width: 2px; }
+.btn { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .4rem .8rem; cursor: pointer; min-height: 2.4rem; }
+.btn:hover { border-color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+.btn.small { padding: .15rem .55rem; min-height: 2rem; }
+.btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+#top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: .6rem 1rem; }
+#top p { margin: .15rem 0; }
+.bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .4rem; }
+.bar .bar { margin-top: 0; }
+.counts span { margin-right: 1rem; font-weight: 600; }
+#stopped { background: var(--bad-bg); color: var(--bad-text); padding: .6rem 1rem; font-weight: 600; }
+#msg { min-height: 1.3rem; color: var(--muted); }
+.confirm { background: var(--warn-bg); color: var(--warn-text); border: 2px solid var(--warn-text); border-radius: 8px; padding: .6rem .8rem; margin: .5rem 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.confirm p { margin: 0 1rem 0 0; font-weight: 600; }
+
+main { max-width: 1500px; margin: 0 auto; padding: 1rem; }
+.scan { margin: 0 0 1.5rem; }
+.scan-body { display: grid; grid-template-columns: minmax(260px, 40%) 1fr; gap: 1rem; align-items: start; }
+.pics { position: sticky; top: var(--head, 8rem); max-height: calc(100vh - var(--head, 8rem) - 1rem); overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .5rem; }
+.pics figure { margin: 0 0 .75rem; }
+.pics figcaption { font-size: .85rem; color: var(--muted); word-break: break-all; }
+.thumb { display: block; width: 100%; padding: 0; border: 1px solid var(--line); background: none; cursor: zoom-in; border-radius: 4px; }
+.thumb img { display: block; width: 100%; height: auto; min-height: 3rem; }
+.nopic { color: var(--muted); font-style: italic; }
+.recipes { display: grid; gap: 1rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem; scroll-margin-top: calc(var(--head, 8rem) + .5rem); }
+.card.is-approved { border-left: 6px solid var(--ok); }
+.card.is-skipped { border-left: 6px solid var(--skip); opacity: .85; }
+.cardhead { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.cardhead .name { flex: 1 1 14rem; font-size: 1.15rem; font-weight: 600; }
+.pill { border: 1px solid var(--line); border-radius: 999px; padding: .1rem .7rem; font-size: .85rem; font-weight: 600; }
+.pill.approved { color: var(--ok); border-color: var(--ok); }
+.pill.skipped { color: var(--skip); border-color: var(--skip); }
+.meta { color: var(--muted); font-size: .85rem; margin: .2rem 0 .5rem; }
+.warns { display: grid; gap: .4rem; margin: .5rem 0; }
+.warn, .bad { padding: .45rem .7rem; border-radius: 6px; font-size: 1rem; }
+.warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-text); }
+.bad { background: var(--bad-bg); color: var(--bad-text); border: 1px solid var(--bad-text); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .6rem; margin: .6rem 0; }
+.grid .wide { grid-column: 1 / -1; }
+.field label, .lbl { display: block; font-size: .85rem; color: var(--muted); margin-bottom: .1rem; }
+.err { display: block; color: var(--bad-text); font-size: .85rem; font-weight: 600; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: .8rem 0; padding: .4rem .7rem .7rem; }
+legend { font-weight: 700; padding: 0 .4rem; }
+.ing { display: grid; grid-template-columns: 5.5rem 7rem 1fr 1fr; gap: .35rem; padding: .5rem 0; border-top: 1px solid var(--line); }
+.ing.head { border-top: 0; color: var(--muted); font-size: .85rem; padding-bottom: 0; }
+.ing .orig { flex: 1 1 12rem; color: var(--muted); font-size: .9rem; }
+.ing .orig .lbl { display: inline; }
+.ing .orig q { color: var(--text); quotes: none; }
+.rowtools { grid-column: 1 / -1; display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.rowtools input { width: 12rem; max-width: 100%; }
+.step { display: grid; grid-template-columns: 2rem 1fr; gap: .4rem; padding: .5rem 0; border-top: 1px solid var(--line); }
+.step .num { font-weight: 700; padding-top: .35rem; }
+.statebar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .8rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+.state { font-weight: 600; margin-left: auto; }
+.state.ok { color: var(--ok); }
+.state.busy { color: var(--muted); }
+.state.bad { color: var(--bad-text); }
+.others { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem; }
+.others ul { list-style: none; margin: 0; padding: 0; }
+.others li { padding: .4rem 0; border-top: 1px solid var(--line); display: flex; gap: .6rem; flex-wrap: wrap; align-items: baseline; }
+.others li:first-child { border-top: 0; }
+.others .why { color: var(--muted); }
+dialog { max-width: 96vw; max-height: 96vh; padding: .5rem; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px; }
+dialog::backdrop { background: rgba(0, 0, 0, .7); }
+dialog img { display: block; max-width: 92vw; max-height: 84vh; margin: .5rem auto 0; cursor: zoom-in; }
+dialog img.full { max-width: none; max-height: none; cursor: zoom-out; }
+@media (max-width: 820px) {
+  .scan-body { grid-template-columns: 1fr; }
+  .pics { position: static; max-height: none; }
+  .ing { grid-template-columns: 1fr 1fr; }
+  .ing.head { display: none; }
+  #top { position: static; }
+}
+</style>
+</head>
+<body>
+<div id="stopped" role="alert" hidden></div>
+<header id="top">
+  <h1>Check your recipes</h1>
+  <p id="tagline"></p>
+  <p class="counts" id="counts"></p>
+  <div class="bar">
+    <div class="bar" role="group" aria-label="Show only" id="filters"></div>
+    <button type="button" class="btn primary" id="approve-all">Approve all without flags</button>
+  </div>
+  <div id="confirm-host"></div>
+  <p id="msg" role="status"></p>
+</header>
+<main id="main"></main>
+<dialog id="zoom" aria-label="Enlarged picture">
+  <button type="button" class="btn" id="zoom-close">Close</button>
+  <div id="zoom-caption" class="lbl"></div>
+  <img id="zoom-img" alt="">
+</dialog>
+<script type="application/json" id="page-data" nonce="__NONCE__">__DATA__</script>
+<script nonce="__NONCE__">
+"use strict";
+const DATA = JSON.parse(document.getElementById("page-data").textContent);
+const FILTERS = [["all", "All"], ["pending", "Pending"], ["flagged", "Flagged"], ["approved", "Approved"],
+                 ["skipped", "Skipped"], ["notimported", "Not imported"]];
+const MISSING = {beginning: "The beginning of the recipe is missing.", end: "The end of the recipe is missing.",
+                 unknown: "Part of the recipe seems to be missing."};
+const SAVE_DELAY = 900;
+const recs = [];
+const scanBoxes = [];
+let filter = "all";
+let uid = 0;
+
+// ---------------------------------------------------------------- small helpers
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "value" || k === "disabled" || k === "hidden" || k === "type" || k === "rows" || k === "id") e[k] = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c);
+  return e;
+}
+const $ = (id) => document.getElementById(id);
+const nextId = (p) => p + "-" + (++uid);
+function say(text) { $("msg").textContent = text || ""; }
+
+// ---------------------------------------------------------------- amounts
+const GLYPH = {"½": 1/2, "⅓": 1/3, "⅔": 2/3, "¼": 1/4, "¾": 3/4, "⅕": 1/5, "⅖": 2/5,
+               "⅗": 3/5, "⅘": 4/5, "⅙": 1/6, "⅚": 5/6, "⅛": 1/8, "⅜": 3/8,
+               "⅝": 5/8, "⅞": 7/8};
+const NICE = [[1/8, "⅛"], [1/6, "⅙"], [1/4, "¼"], [1/3, "⅓"], [3/8, "⅜"], [1/2, "½"],
+              [5/8, "⅝"], [2/3, "⅔"], [3/4, "¾"], [7/8, "⅞"]];
+const BAD_NUMBER = "Use a number like 2, 1.5, 1 1/2, 3/4 or ½.";
+
+function parseNum(text) {
+  const s = String(text).trim().replace(/\s+/g, " ");
+  if (s === "") return {ok: true, value: null};
+  let v = null, m;
+  if ((m = /^(\d+)? ?([¼-¾⅐-⅞])$/.exec(s)) && GLYPH[m[2]] !== undefined) {
+    v = Number(m[1] || 0) + GLYPH[m[2]];
+  } else if ((m = /^(?:(\d+) )?(\d+)\/(\d+)$/.exec(s))) {
+    if (Number(m[3]) === 0) return {ok: false};
+    v = Number(m[1] || 0) + Number(m[2]) / Number(m[3]);
+  } else if (/^(\d+|\d*[.,]\d+|\d+[.,])$/.test(s)) {
+    v = parseFloat(s.replace(",", "."));
+  }
+  if (v === null || !Number.isFinite(v) || v < 0 || v >= 1000000) return {ok: false};
+  return {ok: true, value: Math.round(v * 10000) / 10000};
+}
+
+// Only for showing. The stored number is never replaced unless the person edits the field.
+function fmtNum(q) {
+  if (q === null || q === undefined || q === "") return "";
+  const n = Number(q);
+  if (!Number.isFinite(n)) return String(q);
+  if (Number.isInteger(n)) return String(n);
+  const whole = Math.floor(n), frac = n - whole;
+  for (const [f, glyph] of NICE) {
+    if (Math.abs(frac - f) < 0.0005) return (whole ? whole + " " : "") + glyph;
+  }
+  return String(n);
+}
+
+// ---------------------------------------------------------------- talking to the server
+function showStopped(on) {
+  const box = $("stopped");
+  box.hidden = !on;
+  if (on) box.textContent = "The review has stopped, so nothing can be saved right now. Everything you saved " +
+    "before this is safe. Start the review again from the terminal and open the new link.";
+}
+
+async function post(path, body) {
+  let res;
+  try {
+    res = await fetch(path, {method: "POST", credentials: "same-origin",
+                             headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  } catch (e) {
+    showStopped(true);
+    throw new Error("the review program is not running");
+  }
+  showStopped(false);
+  let data = null;
+  try { data = await res.json(); } catch (e) { /* no body */ }
+  if (!res.ok) throw new Error((data && data.error) || "the program answered with an error (" + res.status + ")");
+  return data;
+}
+
+async function ping() {
+  try {
+    const res = await fetch("/ping", {credentials: "same-origin"});
+    showStopped(!res.ok);
+  } catch (e) { showStopped(true); }
+}
+
+// ---------------------------------------------------------------- recipe records
+function toModel(recipe) {
+  const m = JSON.parse(JSON.stringify(recipe));
+  m.ingredients = (m.ingredients || []).map((i) => ({
+    original_text: i.original_text || "", quantity: i.quantity ?? null, unit: i.unit || "", food: i.food || "",
+    note: i.note || "", section: i.section || "", qtyErr: false}));
+  m.instructions = (m.instructions || []).map((s) => ({text: s.text || "", section: s.section || ""}));
+  m.notes = (m.notes || []).slice();
+  return m;
+}
+
+function serialize(rec) {
+  const m = rec.model;
+  const out = {};
+  for (const k of ["name", "description", "source", "yield_text", "servings", "prep_minutes", "cook_minutes",
+                   "total_minutes"]) out[k] = m[k] ?? (typeof m[k] === "string" ? "" : null);
+  out.ingredients = m.ingredients.map((i) => ({original_text: i.original_text, quantity: i.quantity,
+    unit: i.unit, food: i.food, note: i.note, section: i.section}));
+  out.instructions = m.instructions.map((s) => ({text: s.text, section: s.section}));
+  out.notes = m.notes.slice();
+  return out;
+}
+
+function firstError(rec) {
+  for (const [k, label] of Object.entries(rec.fieldErr)) if (label) return label;
+  const i = rec.model.ingredients.findIndex((r) => r.qtyErr);
+  return i >= 0 ? "the amount of ingredient " + (i + 1) + " is not a number" : null;
+}
+
+const unsaved = (rec) => rec.dirty || rec.busy > 0;
+
+function setState(rec, kind, text, retry) {
+  rec.stateEl.className = "state " + kind;
+  rec.stateEl.textContent = text;
+  rec.retryEl.hidden = !retry;
+}
+
+// All sends for one recipe go through one chain, so an older save can never land after a newer one.
+function enqueue(rec, fn) {
+  rec.busy++;
+  const p = rec.chain.then(fn).finally(() => { rec.busy--; });
+  rec.chain = p.catch(() => {});
+  return p;
+}
+
+function markChanged(rec) {
+  rec.dirty = true;
+  rec.edited = true;
+  clearTimeout(rec.timer);
+  rec.timer = null;
+  const err = firstError(rec);
+  if (err) {
+    setState(rec, "bad", "Not saved: " + err);
+  } else {
+    setState(rec, "busy", "Changes not saved yet");
+    rec.timer = setTimeout(() => saveNow(rec), SAVE_DELAY);
+  }
+  refreshCard(rec);
+}
+
+function saveNow(rec) {
+  clearTimeout(rec.timer);
+  rec.timer = null;
+  return enqueue(rec, async () => {
+    if (!rec.dirty) return true;
+    const err = firstError(rec);
+    if (err) { setState(rec, "bad", "Not saved: " + err); return false; }
+    rec.dirty = false;
+    setState(rec, "busy", "Saving...");
+    try {
+      const r = await post("/save", {scan: rec.scan, idx: rec.idx, recipe: serialize(rec)});
+      rec.edited = r.entry.edited;
+      if (rec.dirty) setState(rec, "busy", "Changes not saved yet");
+      else setState(rec, "ok", "Saved");
+      refreshCard(rec);
+      return true;
+    } catch (e) {
+      rec.dirty = true;
+      setState(rec, "bad", "Not saved: " + e.message, true);
+      clearTimeout(rec.timer);
+      rec.timer = setTimeout(() => saveNow(rec), 8000);
+      return false;
+    }
+  });
+}
+
+async function setStatus(rec, status, advance) {
+  if (!(await saveNow(rec))) { say("Fix the problem shown on that recipe first."); return; }
+  const ok = await enqueue(rec, async () => {
+    try {
+      const r = await post("/save", {scan: rec.scan, idx: rec.idx, status});
+      rec.status = r.entry.status;
+      setState(rec, "ok", "Saved");
+      return true;
+    } catch (e) {
+      setState(rec, "bad", "Not changed: " + e.message);
+      return false;
+    }
+  });
+  refreshAll();
+  if (ok && advance) goToNext(rec);
+}
+
+async function resetRecipe(rec) {
+  const ok = await ask(rec.card, "Undo all your edits to this recipe and go back to what was read from the scan?",
+                       "Yes, undo my edits", "No, keep my edits");
+  if (!ok) return;
+  clearTimeout(rec.timer);
+  rec.timer = null;
+  await enqueue(rec, async () => {
+    const wasDirty = rec.dirty;
+    rec.dirty = false;
+    try {
+      const r = await post("/save", {scan: rec.scan, idx: rec.idx, reset: true});
+      rec.status = r.entry.status;
+      rec.edited = false;
+      rec.model = toModel(r.entry.recipe);
+      rec.fieldErr = {};
+      rec.nameEl.value = rec.model.name;
+      rec.body.replaceWith(rec.body = buildBody(rec));
+      setState(rec, "ok", "Edits undone");
+    } catch (e) {
+      rec.dirty = wasDirty;
+      setState(rec, "bad", "Not undone: " + e.message);
+    }
+  });
+  refreshAll();
+}
+
+function goToNext(rec) {
+  const i = recs.indexOf(rec);
+  for (let j = i + 1; j < recs.length; j++) {
+    if (!recs[j].card.hidden) { recs[j].card.scrollIntoView({block: "start", behavior: "smooth"}); return; }
+  }
+}
+
+// ---------------------------------------------------------------- in-page confirmation
+function ask(host, text, yes, no) {
+  return new Promise((resolve) => {
+    const finish = (v) => { box.remove(); resolve(v); };
+    const keep = h("button", {type: "button", class: "btn", onclick: () => finish(false)}, no);
+    const box = h("div", {class: "confirm", role: "alertdialog", "aria-label": text,
+                          onkeydown: (e) => { if (e.key === "Escape") finish(false); }},
+      h("p", {}, text),
+      h("button", {type: "button", class: "btn primary", onclick: () => finish(true)}, yes), keep);
+    host.append(box);
+    keep.focus();
+  });
+}
+
+// ---------------------------------------------------------------- recipe form
+function textField(rec, key, label, opts = {}) {
+  const id = nextId("f");
+  const el = opts.area
+    ? h("textarea", {id, rows: 2, value: rec.model[key] || ""})
+    : h("input", {id, type: "text", value: rec.model[key] || "", autocomplete: "off"});
+  el.addEventListener("input", () => { rec.model[key] = el.value; markChanged(rec); });
+  return h("div", {class: "field" + (opts.wide ? " wide" : "")}, h("label", {for: id}, label), el);
+}
+
+function numField(rec, key, label) {
+  const id = nextId("f"), eid = id + "-err";
+  const err = h("span", {class: "err", id: eid});
+  const el = h("input", {id, type: "text", inputmode: "decimal", autocomplete: "off", value: fmtNum(rec.model[key]),
+                         "aria-describedby": eid});
+  el.addEventListener("input", () => {
+    const p = parseNum(el.value);
+    if (p.ok) { rec.model[key] = p.value; rec.fieldErr[key] = ""; el.removeAttribute("aria-invalid"); err.textContent = ""; }
+    else { rec.fieldErr[key] = label + " is not a number"; el.setAttribute("aria-invalid", "true"); err.textContent = BAD_NUMBER; }
+    markChanged(rec);
+  });
+  return h("div", {class: "field"}, h("label", {for: id}, label), el, err);
+}
+
+function buildIngredients(rec) {
+  const rows = h("div", {});
+  const add = h("button", {type: "button", class: "btn", onclick: () => {
+    const list = rec.model.ingredients;
+    list.push({original_text: "", quantity: null, unit: "", food: "", note: "",
+               section: list.length ? list[list.length - 1].section : "", qtyErr: false});
+    markChanged(rec);
+    draw(list.length - 1);
+  }}, "Add an ingredient");
+  function draw(focusIdx) {
+    rows.replaceChildren();
+    rec.model.ingredients.forEach((row, i) => {
+      const n = i + 1, eid = nextId("qe");
+      const qerr = h("span", {class: "err", id: eid});
+      const q = h("input", {type: "text", inputmode: "decimal", autocomplete: "off", value: fmtNum(row.quantity),
+                            "aria-label": "Amount, ingredient " + n, "aria-describedby": eid});
+      const showErr = () => {
+        qerr.textContent = row.qtyErr ? BAD_NUMBER : "";
+        if (row.qtyErr) q.setAttribute("aria-invalid", "true"); else q.removeAttribute("aria-invalid");
+      };
+      q.addEventListener("input", () => {
+        const p = parseNum(q.value);
+        if (p.ok) { row.quantity = p.value; row.qtyErr = false; } else row.qtyErr = true;
+        showErr();
+        markChanged(rec);
+      });
+      const text = (key, label) => {
+        const el = h("input", {type: "text", autocomplete: "off", value: row[key], "aria-label": label + ", ingredient " + n});
+        el.addEventListener("input", () => { row[key] = el.value; markChanged(rec); });
+        return el;
+      };
+      const sec = text("section", "Section name");
+      sec.placeholder = "Section name (optional)";
+      rows.append(h("div", {class: "ing", role: "group", "aria-label": "Ingredient " + n},
+        h("div", {}, q, qerr), text("unit", "Unit"), text("food", "Food"), text("note", "Note"),
+        h("div", {class: "rowtools"},
+          h("div", {class: "orig"}, h("span", {class: "lbl"}, "On the scan: "), h("q", {}, row.original_text || "(none)")), sec,
+          h("button", {type: "button", class: "btn small", "aria-label": "Remove ingredient " + n, onclick: () => {
+            rec.model.ingredients.splice(i, 1);
+            markChanged(rec);
+            draw();
+            add.focus();
+          }}, "Remove"))));
+    });
+    if (focusIdx !== undefined && rows.children[focusIdx]) rows.children[focusIdx].querySelector("input").focus();
+  }
+  draw();
+  const head = h("div", {class: "ing head", "aria-hidden": "true"}, h("span", {}, "Amount"), h("span", {}, "Unit"),
+                 h("span", {}, "Food"), h("span", {}, "Note"));
+  return h("fieldset", {}, h("legend", {}, "Ingredients"),
+           h("p", {class: "meta"}, "Rows with the same section name are grouped together in Mealie."), head, rows, add);
+}
+
+function buildSteps(rec) {
+  const rows = h("div", {});
+  const add = h("button", {type: "button", class: "btn", onclick: () => {
+    const list = rec.model.instructions;
+    list.push({text: "", section: list.length ? list[list.length - 1].section : ""});
+    markChanged(rec);
+    draw(list.length - 1);
+  }}, "Add a step");
+  function draw(focusIdx, focusBtn) {
+    rows.replaceChildren();
+    const list = rec.model.instructions;
+    list.forEach((s, i) => {
+      const n = i + 1;
+      const ta = h("textarea", {rows: 2, value: s.text, "aria-label": "Step " + n});
+      ta.addEventListener("input", () => { s.text = ta.value; markChanged(rec); });
+      const sec = h("input", {type: "text", autocomplete: "off", value: s.section, placeholder: "Section name (optional)",
+                              "aria-label": "Section name, step " + n});
+      sec.addEventListener("input", () => { s.section = sec.value; markChanged(rec); });
+      const swap = (to) => {
+        [list[i], list[to]] = [list[to], list[i]];
+        markChanged(rec);
+        draw(to, to < i ? "up" : "down");
+      };
+      rows.append(h("div", {class: "step", role: "group", "aria-label": "Step " + n},
+        h("span", {class: "num", "aria-hidden": "true"}, n + "."),
+        h("div", {}, ta, h("div", {class: "rowtools"}, sec,
+          h("button", {type: "button", class: "btn small", "data-b": "up", disabled: i === 0,
+                       "aria-label": "Move step " + n + " up", onclick: () => swap(i - 1)}, "Up"),
+          h("button", {type: "button", class: "btn small", "data-b": "down", disabled: i === list.length - 1,
+                       "aria-label": "Move step " + n + " down", onclick: () => swap(i + 1)}, "Down"),
+          h("button", {type: "button", class: "btn small", "aria-label": "Remove step " + n, onclick: () => {
+            list.splice(i, 1);
+            markChanged(rec);
+            draw();
+            add.focus();
+          }}, "Remove")))));
+    });
+    const target = rows.children[focusIdx];
+    if (target) {
+      const b = focusBtn && target.querySelector('[data-b="' + focusBtn + '"]:not(:disabled)');
+      (b || target.querySelector("textarea")).focus();
+    }
+  }
+  draw();
+  return h("fieldset", {}, h("legend", {}, "Steps"), rows, add);
+}
+
+function buildNotes(rec) {
+  const rows = h("div", {});
+  const add = h("button", {type: "button", class: "btn", onclick: () => {
+    rec.model.notes.push("");
+    markChanged(rec);
+    draw(rec.model.notes.length - 1);
+  }}, "Add a note");
+  function draw(focusIdx) {
+    rows.replaceChildren();
+    rec.model.notes.forEach((note, i) => {
+      const n = i + 1;
+      const ta = h("textarea", {rows: 2, value: note, "aria-label": "Note " + n});
+      ta.addEventListener("input", () => { rec.model.notes[i] = ta.value; markChanged(rec); });
+      rows.append(h("div", {class: "step", role: "group", "aria-label": "Note " + n},
+        h("span", {class: "num", "aria-hidden": "true"}, "•"),
+        h("div", {}, ta, h("div", {class: "rowtools"},
+          h("button", {type: "button", class: "btn small", "aria-label": "Remove note " + n, onclick: () => {
+            rec.model.notes.splice(i, 1);
+            markChanged(rec);
+            draw();
+            add.focus();
+          }}, "Remove")))));
+    });
+    if (focusIdx !== undefined && rows.children[focusIdx]) rows.children[focusIdx].querySelector("textarea").focus();
+  }
+  draw();
+  return h("fieldset", {}, h("legend", {}, "Notes"), rows, add);
+}
+
+function buildBody(rec) {
+  const warns = h("div", {class: "warns", role: "group", "aria-label": "Things to check"});
+  if (rec.uploaded) {
+    warns.append(h("div", {class: "warn"}, h("strong", {}, "Already uploaded. "),
+      "Changes made here will not reach Mealie. Edit this recipe in Mealie instead."));
+  }
+  if (rec.original.incomplete) {
+    warns.append(h("div", {class: "bad"}, h("strong", {}, "Incomplete: "), rec.original.incomplete_reason || "this recipe looks unfinished.",
+      MISSING[rec.original.missing_part] ? " " + MISSING[rec.original.missing_part] : ""));
+  }
+  for (const u of rec.original.uncertain || []) warns.append(h("div", {class: "warn"}, h("strong", {}, "Not sure: "), u));
+  const m = (k, label) => textField(rec, k, label);
+  return h("div", {}, warns, h("div", {class: "grid"},
+    textField(rec, "description", "Description", {area: true, wide: true}),
+    m("source", "Source"), numField(rec, "servings", "Servings"), m("yield_text", "Yield"),
+    numField(rec, "prep_minutes", "Prep minutes"), numField(rec, "cook_minutes", "Cook minutes"),
+    numField(rec, "total_minutes", "Total minutes")),
+    buildIngredients(rec), buildSteps(rec), buildNotes(rec));
+}
+
+const STATUS_WORD = {pending: "Pending", approved: "Approved", skipped: "Skipped"};
+
+function refreshCard(rec) {
+  rec.card.className = "card is-" + rec.status;
+  rec.pill.className = "pill " + rec.status;
+  rec.pill.textContent = STATUS_WORD[rec.status] + (rec.flagged ? " (flagged)" : "");
+  rec.buttons.approve.hidden = rec.status === "approved";
+  rec.buttons.skip.hidden = rec.status === "skipped";
+  rec.buttons.pending.hidden = rec.status === "pending";
+  rec.buttons.reset.hidden = !(rec.edited || rec.dirty);
+}
+
+function buildCard(rec, position, total) {
+  const nameId = nextId("name");
+  const nameEl = h("input", {id: nameId, class: "name", type: "text", value: rec.model.name, "aria-label": "Recipe name",
+                             autocomplete: "off"});
+  nameEl.addEventListener("input", () => { rec.model.name = nameEl.value; markChanged(rec); });
+  rec.nameEl = nameEl;
+  rec.pill = h("span", {class: "pill"});
+  rec.stateEl = h("span", {class: "state", role: "status", "aria-live": "polite"});
+  rec.retryEl = h("button", {type: "button", class: "btn small", onclick: () => { rec.dirty = true; saveNow(rec); }}, "Try again");
+  rec.retryEl.hidden = true;
+  rec.buttons = {
+    approve: h("button", {type: "button", class: "btn primary", onclick: () => setStatus(rec, "approved", true)}, "Approve"),
+    skip: h("button", {type: "button", class: "btn", onclick: () => setStatus(rec, "skipped", true)}, "Skip"),
+    pending: h("button", {type: "button", class: "btn", onclick: () => setStatus(rec, "pending", false)}, "Back to pending"),
+    reset: h("button", {type: "button", class: "btn", onclick: () => resetRecipe(rec)}, "Undo my edits"),
+  };
+  rec.body = buildBody(rec);
+  rec.card = h("article", {class: "card", "aria-label": "Recipe " + position + " of " + total + " on " + rec.scan},
+    h("div", {class: "cardhead"}, nameEl, rec.pill),
+    total > 1 ? h("p", {class: "meta"}, "Recipe " + position + " of " + total + " on this scan") : null,
+    rec.body,
+    h("div", {class: "statebar"}, rec.buttons.approve, rec.buttons.skip, rec.buttons.pending, rec.buttons.reset,
+      rec.stateEl, rec.retryEl));
+  // Leaving a field saves right away.
+  rec.card.addEventListener("focusout", () => { if (rec.dirty && !firstError(rec)) saveNow(rec); });
+  refreshCard(rec);
+  return rec.card;
+}
+
+// ---------------------------------------------------------------- pictures
+function picUrl(name) { return "/page/" + encodeURIComponent(name); }
+
+function openZoom(name) {
+  const img = $("zoom-img");
+  img.classList.remove("full");
+  img.alt = "Scan " + name;
+  img.src = picUrl(name);
+  $("zoom-caption").textContent = name;
+  $("zoom").showModal();
+}
+
+function buildPics(files) {
+  const box = h("div", {class: "pics", role: "region", "aria-label": "Pictures of the scan"});
+  for (const f of files) {
+    const fig = h("figure", {});
+    if (f.page) {
+      const img = h("img", {src: picUrl(f.name), loading: "lazy", alt: "Scan " + f.name});
+      img.addEventListener("error", () => img.replaceWith(h("span", {class: "nopic"}, "The picture could not be loaded.")));
+      fig.append(h("button", {type: "button", class: "thumb", "aria-label": "Enlarge " + f.name, onclick: () => openZoom(f.name)}, img));
+    } else {
+      fig.append(h("p", {class: "nopic"}, "No picture is available for this file. Open it from your scans folder."));
+    }
+    fig.append(h("figcaption", {}, f.name));
+    if (f.pdf && f.page) fig.append(h("p", {class: "meta"}, "This is a PDF. Only the first page is pictured."));
+    box.append(fig);
+  }
+  return box;
+}
+
+// ---------------------------------------------------------------- page
+function matches(rec) {
+  switch (filter) {
+    case "pending": return rec.status === "pending";
+    case "flagged": return rec.flagged;
+    case "approved": return rec.status === "approved";
+    case "skipped": case "notimported": return rec.status === "skipped";
+    default: return true;
+  }
+}
+
+function refreshAll() {
+  const n = {pending: 0, approved: 0, skipped: 0};
+  let flaggedLeft = 0;
+  for (const r of recs) {
+    n[r.status]++;
+    if (r.flagged && r.status === "pending") flaggedLeft++;
+    r.card.hidden = !matches(r);
+    refreshCard(r);
+  }
+  for (const s of scanBoxes) s.el.hidden = s.recs.every((r) => r.card.hidden);
+  const counts = $("counts");
+  counts.replaceChildren(h("span", {}, "Pending: " + n.pending), h("span", {}, "Approved: " + n.approved),
+                         h("span", {}, "Skipped: " + n.skipped),
+                         h("span", {}, flaggedLeft + " with flags still pending"));
+  for (const b of $("filters").children) b.setAttribute("aria-pressed", String(b.dataset.f === filter));
+  const showOthers = filter === "all" || filter === "notimported";
+  $("others").hidden = !showOthers || !DATA.others.length;
+  $("empty").hidden = recs.some((r) => !r.card.hidden) || (showOthers && DATA.others.length > 0);
+}
+
+async function approveAll() {
+  const host = $("confirm-host");
+  if (host.children.length) return;
+  const count = recs.filter((r) => r.status === "pending" && !r.flagged).length;
+  if (!count) { say("There is nothing to approve: no recipe is pending without flags."); return; }
+  const ok = await ask(host, "Approve " + count + " pending recipe" + (count === 1 ? "" : "s") +
+    " that have no warnings? Recipes with flags are left for you to check.", "Yes, approve " + count, "Cancel");
+  if (!ok) return;
+  say("Saving your edits first...");
+  const saved = await Promise.all(recs.filter(unsaved).map((r) => saveNow(r)));
+  if (saved.includes(false)) { say("Some edits are not saved yet, so nothing was approved. Fix them and try again."); return; }
+  try {
+    const r = await post("/approve-all", {});
+    for (const a of r.approved) {
+      const rec = recs.find((x) => x.scan === a.scan && x.idx === a.idx);
+      if (rec) { rec.status = "approved"; setState(rec, "ok", "Saved"); }
+    }
+    refreshAll();
+    say(r.approved.length + " recipe" + (r.approved.length === 1 ? "" : "s") + " approved.");
+  } catch (e) {
+    say("Nothing was approved: " + e.message);
+  }
+}
+
+function build() {
+  $("tagline").replaceChildren("Every recipe will get the tag ", h("strong", {}, DATA.tag),
+    " and go into the cookbook ", h("strong", {}, DATA.cookbook), ".");
+  for (const [key, label] of FILTERS) {
+    $("filters").append(h("button", {type: "button", class: "btn", "data-f": key, "aria-pressed": "false", onclick: () => {
+      filter = key; refreshAll(); say(""); window.scrollTo(0, 0);
+    }}, label));
+  }
+  $("approve-all").addEventListener("click", approveAll);
+  const main = $("main");
+  for (const scan of DATA.scans) {
+    const mine = [];
+    const list = h("div", {class: "recipes"});
+    scan.recipes.forEach((entry, pos) => {
+      const rec = {scan: scan.name, idx: entry.idx, status: entry.status, edited: entry.edited, flagged: entry.flagged,
+        uploaded: entry.uploaded,
+        original: entry.recipe, model: toModel(entry.recipe), fieldErr: {}, dirty: false, busy: 0, timer: null,
+        chain: Promise.resolve()};
+      recs.push(rec);
+      mine.push(rec);
+      list.append(buildCard(rec, pos + 1, scan.recipes.length));
+    });
+    if (scan.page_note) list.prepend(h("p", {class: "meta"}, "Note from reading this scan: " + scan.page_note));
+    const el = h("section", {class: "scan", "aria-label": "Scan " + scan.name},
+      h("h2", {}, scan.name), h("div", {class: "scan-body"}, buildPics(scan.files), list));
+    scanBoxes.push({el, recs: mine});
+    main.append(el);
+  }
+  main.append(h("p", {id: "empty"}, "No recipes match this filter."));
+  const others = h("section", {id: "others", class: "others", "aria-label": "Scans that will not be imported"},
+    h("h2", {}, "Scans that will not be imported"));
+  const ul = h("ul", {});
+  for (const o of DATA.others) {
+    const li = h("li", {}, h("strong", {}, o.name), h("span", {class: "why"}, o.reason));
+    const withPic = o.files.find((f) => f.page);
+    if (withPic) li.append(h("button", {type: "button", class: "btn small", onclick: () => openZoom(withPic.name)}, "Show picture"));
+    ul.append(li);
+  }
+  others.append(ul);
+  main.append(others);
+  refreshAll();
+}
+
+function keepHeaderOffset() {
+  const set = () => document.documentElement.style.setProperty("--head", ($("top").offsetHeight + 8) + "px");
+  set();
+  new ResizeObserver(set).observe($("top"));
+}
+
+$("zoom-close").addEventListener("click", () => $("zoom").close());
+$("zoom").addEventListener("click", (e) => { if (e.target === $("zoom")) $("zoom").close(); });
+$("zoom-img").addEventListener("click", (e) => e.currentTarget.classList.toggle("full"));
+window.addEventListener("beforeunload", (e) => {
+  if (recs.some(unsaved)) { e.preventDefault(); e.returnValue = ""; }
+});
+build();
+keepHeaderOffset();
+setInterval(ping, 10000);
+</script>
+</body>
+</html>

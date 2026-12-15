@@ -1,0 +1,507 @@
+{
+  "about": "Facts for the made-up scans in samples/scans/. Written by make_samples.py; do not edit by hand.",
+  "files": {
+    "01 lemon squares.jpg": {
+      "page_type": "recipe",
+      "turn_clockwise_to_upright": 0,
+      "recipes": [
+        {
+          "name": "Lemon Squares",
+          "makes": "16 squares",
+          "ingredients": [
+            {
+              "section": "Crust",
+              "amount": "1",
+              "unit": "cup",
+              "food": "flour",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": "Crust",
+              "amount": "1/2",
+              "unit": "cup",
+              "food": "powdered sugar",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": "Crust",
+              "amount": "1/2",
+              "unit": "cup",
+              "food": "cold butter, cubed",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": "Filling",
+              "amount": "2",
+              "unit": null,
+              "food": "eggs",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": "Filling",
+              "amount": "1",
+              "unit": "cup",
+              "food": "white sugar",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": "Filling",
+              "amount": "2",
+              "unit": "tbsp",
+              "food": "flour",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": "Filling",
+              "amount": "1/3",
+              "unit": "cup",
+              "food": "lemon juice",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": "Filling",
+              "amount": "1",
+              "unit": "tsp",
+              "food": "lemon zest",
+              "note": null,
+              "doubtful": false
+            }
+          ],
+          "steps": 8
+        }
+      ],
+      "margin_notes": []
+    },
+    "02 bean soup.jpg": {
+      "page_type": "recipe",
+      "turn_clockwise_to_upright": 0,
+      "recipes": [
+        {
+          "name": "Bean Soup",
+          "makes": null,
+          "ingredients": [
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "cup",
+              "food": "dried white beans",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": null,
+              "food": "onion",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "2",
+              "unit": null,
+              "food": "carrots",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "stalk",
+              "food": "celery",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "6",
+              "unit": "cups",
+              "food": "water",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "2",
+              "unit": "cloves",
+              "food": "garlic",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": null,
+              "food": "bay leaf",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": null,
+              "unit": null,
+              "food": "salt",
+              "note": "to taste",
+              "doubtful": false
+            }
+          ],
+          "steps": 5
+        }
+      ],
+      "margin_notes": [
+        "Very good! Add more garlic"
+      ]
+    },
+    "03 apple cake front.jpg": {
+      "page_type": "recipe",
+      "turn_clockwise_to_upright": 0,
+      "recipes": [
+        {
+          "name": "Apple Cake",
+          "makes": null,
+          "ingredients": [
+            {
+              "section": null,
+              "amount": "2",
+              "unit": "cups",
+              "food": "flour",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "tsp",
+              "food": "baking powder",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "cup",
+              "food": "sugar",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1/2",
+              "unit": "cup",
+              "food": "vegetable oil",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "2",
+              "unit": null,
+              "food": "eggs",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "3",
+              "unit": null,
+              "food": "apples, peeled and sliced",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "tsp",
+              "food": "cinnamon",
+              "note": null,
+              "doubtful": false
+            }
+          ],
+          "steps": 4
+        }
+      ],
+      "margin_notes": [],
+      "ends_mid_sentence": true,
+      "continues_on": "04 apple cake back.jpg"
+    },
+    "04 apple cake back.jpg": {
+      "page_type": "continuation",
+      "turn_clockwise_to_upright": 0,
+      "recipes": [],
+      "margin_notes": [],
+      "starts_mid_sentence": true,
+      "continues_from": "03 apple cake front.jpg",
+      "numbered_steps": [
+        2,
+        3,
+        4
+      ]
+    },
+    "05 corn bread sideways.jpg": {
+      "page_type": "recipe",
+      "turn_clockwise_to_upright": 270,
+      "recipes": [
+        {
+          "name": "Corn Bread",
+          "makes": null,
+          "ingredients": [
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "cup",
+              "food": "cornmeal",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "cup",
+              "food": "flour",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "2",
+              "unit": "tsp",
+              "food": "baking powder",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "cup",
+              "food": "milk",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": null,
+              "food": "egg",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "2",
+              "unit": "tbsp",
+              "food": "honey",
+              "note": null,
+              "doubtful": false
+            }
+          ],
+          "steps": 3
+        }
+      ],
+      "margin_notes": []
+    },
+    "06 two salads.jpg": {
+      "page_type": "multi_recipe",
+      "turn_clockwise_to_upright": 0,
+      "recipes": [
+        {
+          "name": "Cucumber Salad",
+          "makes": null,
+          "ingredients": [
+            {
+              "section": null,
+              "amount": "2",
+              "unit": null,
+              "food": "cucumbers",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "small",
+              "food": "red onion",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1/4",
+              "unit": "cup",
+              "food": "vinegar",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "2",
+              "unit": "tbsp",
+              "food": "sugar",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "tsp",
+              "food": "dill, chopped",
+              "note": null,
+              "doubtful": false
+            }
+          ],
+          "steps": 2
+        },
+        {
+          "name": "Carrot Slaw",
+          "makes": null,
+          "ingredients": [
+            {
+              "section": null,
+              "amount": "4",
+              "unit": null,
+              "food": "carrots",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1/2",
+              "unit": "head",
+              "food": "cabbage",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1/3",
+              "unit": "cup",
+              "food": "mayonnaise",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "tbsp",
+              "food": "lemon juice",
+              "note": null,
+              "doubtful": false
+            }
+          ],
+          "steps": 3
+        }
+      ],
+      "margin_notes": []
+    },
+    "07 shopping list.jpg": {
+      "page_type": "shopping_list",
+      "turn_clockwise_to_upright": 0,
+      "recipes": [],
+      "margin_notes": [],
+      "items": [
+        "milk",
+        "eggs, one dozen",
+        "lemons",
+        "carrots",
+        "cabbage",
+        "rolled oats",
+        "apples",
+        "bread"
+      ]
+    },
+    "08 oatmeal cookies smudged.jpg": {
+      "page_type": "recipe",
+      "turn_clockwise_to_upright": 0,
+      "recipes": [
+        {
+          "name": "Oatmeal Cookies",
+          "makes": null,
+          "ingredients": [
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "cup",
+              "food": "butter, softened",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "cup",
+              "food": "brown sugar",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "2",
+              "unit": null,
+              "food": "eggs",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "tsp",
+              "food": "vanilla",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "cup",
+              "food": "flour",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "1",
+              "unit": "tsp",
+              "food": "baking soda",
+              "note": null,
+              "doubtful": false
+            },
+            {
+              "section": null,
+              "amount": "4",
+              "unit": "cups",
+              "food": "rolled oats",
+              "note": null,
+              "doubtful": true
+            }
+          ],
+          "steps": 4
+        }
+      ],
+      "margin_notes": []
+    }
+  },
+  "groups": [
+    [
+      "03 apple cake front.jpg",
+      "04 apple cake back.jpg"
+    ]
+  ],
+  "doubtful_amounts": [
+    {
+      "file": "08 oatmeal cookies smudged.jpg",
+      "recipe": "Oatmeal Cookies",
+      "food": "rolled oats",
+      "unit": "cups",
+      "printed_amount": "4",
+      "could_also_read_as": [
+        "1"
+      ]
+    }
+  ]
+}

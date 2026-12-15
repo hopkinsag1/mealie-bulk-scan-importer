@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mealie-bulk-scan-importer"
+version = "0.1.0"
+description = "Read a folder of scanned recipes with Claude, check them side by side, and import them into Mealie."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Adam Hopkins" }]
+keywords = ["mealie", "recipes", "ocr", "claude", "self-hosted"]
+dependencies = [
+    "anthropic>=2.21,<3",
+    "certifi",
+    "pillow>=11",
+    "pillow-heif>=1.0",
+    "pypdfium2>=5",
+]
+
+[project.scripts]
+mealie-bulk-scan-importer = "mealie_bulk_scan_importer.cli:main"
+
+[project.urls]
+Repository = "https://github.com/hopkinsag1/mealie-bulk-scan-importer"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mealie_bulk_scan_importer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

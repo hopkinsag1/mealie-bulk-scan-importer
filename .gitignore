@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+.DS_Store
+
+# Secrets and anything made from someone's scans
+.env
+*.env
+!.env.example
+_mealie_bulk_import/
