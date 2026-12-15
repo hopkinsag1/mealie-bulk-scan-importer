@@ -11,5 +11,6 @@ build/
 # Secrets and anything made from someone's scans
 .env
 *.env
+.env.*
 !.env.example
 _mealie_bulk_import/
